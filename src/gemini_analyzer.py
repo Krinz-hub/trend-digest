@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 from dataclasses import asdict
 from typing import Any
 
@@ -16,6 +18,10 @@ except ImportError:  # Allows offline unit tests with mocked clients
     types = None
 
 from src.youtube_fetcher import VideoCandidate
+
+logger = logging.getLogger(__name__)
+
+FALLBACK_GEMINI_MODELS = ("gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite")
 
 
 class ReferenceVideo(BaseModel):
@@ -149,11 +155,44 @@ class GeminiTrendAnalyzer:
                 "response_schema": TrendDigest,
             }
 
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=config,
-        )
+        models_to_try = list(dict.fromkeys([self.model, *FALLBACK_GEMINI_MODELS]))
+        response: Any = None
+        last_exc: Exception | None = None
+
+        for idx, model_name in enumerate(models_to_try):
+            for attempt in range(2):
+                try:
+                    response = self.client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=config,
+                    )
+                    break
+                except Exception as exc:
+                    last_exc = exc
+                    msg = str(exc).upper()
+                    is_transient = any(
+                        token in msg
+                        for token in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "404", "NOT_FOUND")
+                    )
+                    if not is_transient:
+                        raise
+                    logger.warning(
+                        "Gemini call failed for model %s (attempt %d/2): %s",
+                        model_name,
+                        attempt + 1,
+                        exc,
+                    )
+                    if attempt == 0:
+                        time.sleep(2)
+            if response is not None:
+                if idx > 0:
+                    logger.info("Succeeded with fallback Gemini model: %s", model_name)
+                break
+
+        if response is None:
+            assert last_exc is not None
+            raise last_exc
 
         parsed = getattr(response, "parsed", None)
         if isinstance(parsed, TrendDigest):

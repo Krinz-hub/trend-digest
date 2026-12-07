@@ -6,7 +6,7 @@ import json
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from src.config import ChannelConfig, load_channels_config
 from src.gemini_analyzer import (
@@ -125,6 +125,34 @@ class TestGeminiAndTelegram(unittest.TestCase):
         self.assertIn("<b>Description:</b>", html_msg)
         self.assertIn("<b>Why People Find It Interesting:</b>", html_msg)
         self.assertIn("https://www.youtube.com/watch?v=abc123XYZ", html_msg)
+
+    def test_gemini_analyzer_falls_back_on_503(self) -> None:
+        expected = TrendDigest(
+            digest_headline="Fallback worked",
+            ideas=[
+                VideoIdea(
+                    trending_idea="Test Idea",
+                    description="Test description.",
+                    what_people_find_interesting="Test interest.",
+                )
+            ],
+        )
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.parsed = expected
+        mock_client.models.generate_content.side_effect = [
+            RuntimeError("503 UNAVAILABLE"),
+            RuntimeError("503 UNAVAILABLE"),
+            mock_response,
+        ]
+
+        analyzer = GeminiTrendAnalyzer(api_key="fake", model="gemini-3.8-flash", client=mock_client)
+        with patch("src.gemini_analyzer.time.sleep"):
+            result = analyzer.analyze_trends([self._sample_candidate()], ideas_count=1)
+
+        self.assertEqual(result.digest_headline, "Fallback worked")
+        called_models = [c.kwargs["model"] for c in mock_client.models.generate_content.call_args_list]
+        self.assertEqual(called_models, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.5-flash"])
 
     def test_split_telegram_message_respects_limit(self) -> None:
         long_text = "\n".join([f"Line {i}: " + ("x" * 100) for i in range(60)])
