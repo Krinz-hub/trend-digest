@@ -21,7 +21,8 @@ from src.youtube_fetcher import VideoCandidate
 
 logger = logging.getLogger(__name__)
 
-FALLBACK_GEMINI_MODELS = ("gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite")
+FALLBACK_GEMINI_MODELS = ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash")
+RETRY_BACKOFF_SECONDS = (3, 8)
 
 
 class ReferenceVideo(BaseModel):
@@ -159,8 +160,9 @@ class GeminiTrendAnalyzer:
         response: Any = None
         last_exc: Exception | None = None
 
+        max_attempts = len(RETRY_BACKOFF_SECONDS) + 1
         for idx, model_name in enumerate(models_to_try):
-            for attempt in range(2):
+            for attempt in range(max_attempts):
                 try:
                     response = self.client.models.generate_content(
                         model=model_name,
@@ -178,13 +180,14 @@ class GeminiTrendAnalyzer:
                     if not is_transient:
                         raise
                     logger.warning(
-                        "Gemini call failed for model %s (attempt %d/2): %s",
+                        "Gemini call failed for model %s (attempt %d/%d): %s",
                         model_name,
                         attempt + 1,
+                        max_attempts,
                         exc,
                     )
-                    if attempt == 0:
-                        time.sleep(2)
+                    if attempt < len(RETRY_BACKOFF_SECONDS):
+                        time.sleep(RETRY_BACKOFF_SECONDS[attempt])
             if response is not None:
                 if idx > 0:
                     logger.info("Succeeded with fallback Gemini model: %s", model_name)
