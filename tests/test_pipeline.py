@@ -152,7 +152,7 @@ class TestGeminiAndTelegram(unittest.TestCase):
 
         self.assertEqual(result.digest_headline, "Fallback worked")
         called_models = [c.kwargs["model"] for c in mock_client.models.generate_content.call_args_list]
-        self.assertEqual(called_models, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.5-flash"])
+        self.assertEqual(called_models, ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash"])
 
     def test_split_telegram_message_respects_limit(self) -> None:
         long_text = "\n".join([f"Line {i}: " + ("x" * 100) for i in range(60)])
