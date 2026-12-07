@@ -1,0 +1,84 @@
+{
+  "lookback_days": 14,
+  "max_videos_per_channel": 5,
+  "top_candidates_for_gemini": 12,
+  "exclude_shorts": true,
+  "ideas_count": 3,
+  "channels": [
+    {
+      "handle": "@TinaHuang1",
+      "category": "Practical AI & Career",
+      "style_note": "Accessible AI apps, agents, and high-demand AI/ML skills"
+    },
+    {
+      "handle": "@commonLuke",
+      "category": "Build From Scratch Storytelling",
+      "style_note": "Entertaining coding-from-scratch challenges and dev storytelling"
+    },
+    {
+      "handle": "@AndrejKarpathy",
+      "category": "ML From Scratch",
+      "style_note": "Building neural networks, tokenizers, and LLMs from scratch"
+    },
+    {
+      "handle": "@3blue1brown",
+      "category": "Visual Deep Learning & Math",
+      "style_note": "Visual intuition behind neural networks, transformers, and math"
+    },
+    {
+      "handle": "@WelchLabs",
+      "category": "Visual AI & Deep Learning",
+      "style_note": "Story-driven deep learning explanations and engineering deep dives"
+    },
+    {
+      "handle": "@SebastianLague",
+      "category": "Coding Adventures & AI",
+      "style_note": "Building simulations, games, and neural nets from scratch"
+    },
+    {
+      "handle": "@StatQuest",
+      "category": "ML Fundamentals",
+      "style_note": "Clear, bite-sized breakdowns of ML, statistics, and deep learning"
+    },
+    {
+      "handle": "@umarjamilai",
+      "category": "ML From Scratch",
+      "style_note": "Coding transformers, diffusion models, and papers line by line"
+    },
+    {
+      "handle": "@TwoMinutePapers",
+      "category": "Trending AI Research",
+      "style_note": "Fast, exciting summaries of viral AI and graphics research papers"
+    },
+    {
+      "handle": "@YannicKilcher",
+      "category": "AI Research Deep Dives",
+      "style_note": "Technical walkthroughs of major ML/AI papers and industry news"
+    },
+    {
+      "handle": "@aiexplained-official",
+      "category": "AI Trends & Analysis",
+      "style_note": "High-signal analysis of new frontier models and AI benchmarks"
+    },
+    {
+      "handle": "@Fireship",
+      "category": "Trending Dev & AI",
+      "style_note": "High-retention, fast-paced explainers on viral tech and AI shifts"
+    },
+    {
+      "handle": "@sentdex",
+      "category": "Python ML Projects",
+      "style_note": "Hands-on Python machine learning and neural networks from scratch"
+    },
+    {
+      "handle": "@CodeEmporium",
+      "category": "Deep Learning Architectures",
+      "style_note": "Clear explanations of LLMs, RAG, and modern ML systems"
+    },
+    {
+      "handle": "@krishnaik06",
+      "category": "Applied ML & GenAI",
+      "style_note": "End-to-end machine learning, deep learning, and GenAI tutorials"
+    }
+  ]
+}
