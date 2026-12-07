@@ -65,7 +65,11 @@ class TrendDigest(BaseModel):
     )
 
 
-def build_analysis_prompt(candidates: list[VideoCandidate], ideas_count: int = 3) -> str:
+def build_analysis_prompt(
+    candidates: list[VideoCandidate],
+    ideas_count: int = 3,
+    avoid_ideas: list[str] | None = None,
+) -> str:
     """Build a structured prompt combining video metrics and viewer comments."""
     serialized = []
     for c in candidates:
@@ -90,6 +94,14 @@ def build_analysis_prompt(candidates: list[VideoCandidate], ideas_count: int = 3
 
     videos_json = json.dumps(serialized, ensure_ascii=False, indent=2)
 
+    avoid_section = ""
+    if avoid_ideas:
+        avoid_bullets = "\n".join(f"- {title}" for title in avoid_ideas[-20:])
+        avoid_section = (
+            "\n\nPreviously sent ideas (DO NOT repeat, rephrase, or pitch the same core angle):\n"
+            f"{avoid_bullets}"
+        )
+
     return f"""You are a YouTube content strategist specializing in AI, Machine Learning, Deep Learning, and "Building ML / Neural Networks From Scratch" videos.
 
 Target creator style:
@@ -111,7 +123,7 @@ For each idea, provide these exact 3 core things (plus 1-2 reference videos from
 Rules:
 - Ground every reference_video strictly in the URLs and titles provided above. Never invent URLs or metrics.
 - Prioritize topics with high view velocity, strong outlier ratios, and enthusiastic viewer comments.
-- Keep each field punchy and easy to scan on a phone in Telegram."""
+- Keep each field punchy and easy to scan on a phone in Telegram.{avoid_section}"""
 
 
 class GeminiTrendAnalyzer:
@@ -137,12 +149,17 @@ class GeminiTrendAnalyzer:
         self,
         candidates: list[VideoCandidate],
         ideas_count: int = 3,
+        avoid_ideas: list[str] | None = None,
     ) -> TrendDigest:
         """Generate structured trending video ideas using Gemini."""
         if not candidates:
             raise ValueError("Cannot analyze trends: candidate video list is empty.")
 
-        prompt = build_analysis_prompt(candidates, ideas_count=ideas_count)
+        prompt = build_analysis_prompt(
+            candidates,
+            ideas_count=ideas_count,
+            avoid_ideas=avoid_ideas,
+        )
 
         config: Any
         if types is not None:

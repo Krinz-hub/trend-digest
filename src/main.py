@@ -9,6 +9,7 @@ from pathlib import Path
 
 from src.config import DEFAULT_CONFIG_PATH, load_pipeline_config
 from src.gemini_analyzer import GeminiTrendAnalyzer
+from src.history import DEFAULT_HISTORY_PATH, extract_video_id, load_history, save_history
 from src.telegram_sender import format_digest_html, send_telegram_message
 from src.youtube_fetcher import YouTubeTrendFetcher
 
@@ -47,6 +48,7 @@ def run_pipeline(
     config_path: Path = DEFAULT_CONFIG_PATH,
     lookback_days_override: int | None = None,
     dry_run: bool = False,
+    history_path: Path = DEFAULT_HISTORY_PATH,
 ) -> str:
     """Execute the full trend discovery and delivery pipeline."""
     cfg = load_pipeline_config(
@@ -54,6 +56,7 @@ def run_pipeline(
         require_telegram=not dry_run,
         lookback_days_override=lookback_days_override,
     )
+    history = load_history(history_path)
 
     logger.info(
         "Fetching trending videos across %d channels (lookback=%d days)...",
@@ -67,6 +70,7 @@ def run_pipeline(
         max_videos_per_channel=cfg.max_videos_per_channel,
         exclude_shorts=cfg.exclude_shorts,
         top_n=cfg.top_candidates_for_gemini,
+        exclude_video_ids=set(history["seen_video_ids"]),
     )
 
     if not candidates:
@@ -85,7 +89,11 @@ def run_pipeline(
 
     logger.info("Analyzing trends with Gemini (%s)...", cfg.gemini_model)
     analyzer = GeminiTrendAnalyzer(api_key=cfg.gemini_api_key, model=cfg.gemini_model)
-    digest = analyzer.analyze_trends(candidates=candidates, ideas_count=cfg.ideas_count)
+    digest = analyzer.analyze_trends(
+        candidates=candidates,
+        ideas_count=cfg.ideas_count,
+        avoid_ideas=history["recent_ideas"],
+    )
 
     message_html = format_digest_html(digest, lookback_days=cfg.lookback_days)
 
@@ -102,6 +110,21 @@ def run_pipeline(
             html_text=message_html,
         )
         logger.info("Digest delivered to Telegram successfully.")
+
+        used_video_ids = [
+            vid
+            for idea in digest.ideas
+            for ref in idea.reference_videos
+            if (vid := extract_video_id(ref.url))
+        ]
+        if not used_video_ids:
+            used_video_ids = [c.video_id for c in candidates[: cfg.ideas_count]]
+        new_ideas = [idea.trending_idea for idea in digest.ideas if idea.trending_idea]
+        save_history(
+            seen_video_ids=history["seen_video_ids"] + used_video_ids,
+            recent_ideas=history["recent_ideas"] + new_ideas,
+            history_path=history_path,
+        )
 
     return message_html
 

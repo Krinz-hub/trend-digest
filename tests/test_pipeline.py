@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +17,7 @@ from src.gemini_analyzer import (
     VideoIdea,
     build_analysis_prompt,
 )
+from src.history import extract_video_id, load_history, save_history
 from src.telegram_sender import format_digest_html, split_telegram_message
 from src.youtube_fetcher import (
     VideoCandidate,
@@ -86,11 +88,16 @@ class TestGeminiAndTelegram(unittest.TestCase):
         )
 
     def test_prompt_contains_metrics_and_comments(self) -> None:
-        prompt = build_analysis_prompt([self._sample_candidate()], ideas_count=3)
+        prompt = build_analysis_prompt(
+            [self._sample_candidate()],
+            ideas_count=3,
+            avoid_ideas=["Old Idea About Transformers"],
+        )
         self.assertIn("I Built a Transformer From Scratch in Pure Python", prompt)
         self.assertIn("Finally understood matrix shapes!", prompt)
         self.assertIn("@TinaHuang1", prompt)
         self.assertIn("@commonLuke", prompt)
+        self.assertIn("Old Idea About Transformers", prompt)
 
     def test_gemini_analyzer_parses_structured_output(self) -> None:
         expected = TrendDigest(
@@ -157,6 +164,20 @@ class TestGeminiAndTelegram(unittest.TestCase):
             called_models,
             ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"],
         )
+
+    def test_history_deduplication_and_extract_id(self) -> None:
+        self.assertEqual(
+            extract_video_id("https://www.youtube.com/watch?v=abc123XYZ"),
+            "abc123XYZ",
+        )
+        self.assertEqual(extract_video_id("https://youtu.be/xyz789"), "xyz789")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            hist_path = Path(tmpdir) / "seen_history.json"
+            self.assertEqual(load_history(hist_path), {"seen_video_ids": [], "recent_ideas": []})
+            save_history(["v1", "v1", "v2"], ["Idea A", "Idea A"], hist_path)
+            loaded = load_history(hist_path)
+            self.assertEqual(loaded["seen_video_ids"], ["v1", "v2"])
+            self.assertEqual(loaded["recent_ideas"], ["Idea A"])
 
     def test_split_telegram_message_respects_limit(self) -> None:
         long_text = "\n".join([f"Line {i}: " + ("x" * 100) for i in range(60)])

@@ -221,6 +221,7 @@ class YouTubeTrendFetcher:
         exclude_shorts: bool = True,
         top_n: int = 12,
         now_utc: datetime | None = None,
+        exclude_video_ids: set[str] | None = None,
     ) -> list[VideoCandidate]:
         """Collect, filter, score, and enrich top trending AI/ML videos."""
         now = now_utc or datetime.now(timezone.utc)
@@ -312,7 +313,15 @@ class YouTubeTrendFetcher:
             )
 
         candidates.sort(key=lambda c: c.trend_score, reverse=True)
-        top_candidates = candidates[:top_n]
+        if exclude_video_ids:
+            unseen = [c for c in candidates if c.video_id not in exclude_video_ids]
+            if len(unseen) >= 3:
+                top_candidates = unseen[:top_n]
+            else:
+                seen = [c for c in candidates if c.video_id in exclude_video_ids]
+                top_candidates = (unseen + seen)[:top_n]
+        else:
+            top_candidates = candidates[:top_n]
 
         # Enrich only the top candidates with real viewer comments (1 quota unit each)
         for candidate in top_candidates:
