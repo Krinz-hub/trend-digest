@@ -4,11 +4,18 @@
     "evmxl4KGqbY",
     "Jatwf_XOncE",
     "rQktQuQajV0",
-    "EAjHRBGh3tg"
+    "EAjHRBGh3tg",
+    "ICptdNWO4S0",
+    "CKG0zVt2qzM",
+    "9cAkSBXcPUk",
+    "BsfkD3cw1fU"
   ],
   "recent_ideas": [
     "I Built a Local AI Memory Vault on a $35 Raspberry Pi (So Big Tech Can't Read It)",
     "I Let an LLM Try to Solve a Century-Old Math Problem (It Completely Broke)",
-    "I Benchmaxxed an Obsolete Base Model to Write Code It Was Never Built For"
+    "I Benchmaxxed an Obsolete Base Model to Write Code It Was Never Built For",
+    "I Rewrote PyTorch's Autograd Engine in Rust (Is It Actually 10x Faster?)",
+    "I Squeezed a 35B Frontier Model onto an 8GB GPU (And Canceled My Subscriptions)",
+    "I Replaced a Game Physics Engine with a Tiny Neural Network"
   ]
 }
