@@ -8,7 +8,10 @@
     "ICptdNWO4S0",
     "CKG0zVt2qzM",
     "9cAkSBXcPUk",
-    "BsfkD3cw1fU"
+    "BsfkD3cw1fU",
+    "kQf7sUyjQ_o",
+    "pcAHBLaR3jY",
+    "jB7dhzsucMs"
   ],
   "recent_ideas": [
     "I Built a Local AI Memory Vault on a $35 Raspberry Pi (So Big Tech Can't Read It)",
@@ -16,6 +19,9 @@
     "I Benchmaxxed an Obsolete Base Model to Write Code It Was Never Built For",
     "I Rewrote PyTorch's Autograd Engine in Rust (Is It Actually 10x Faster?)",
     "I Squeezed a 35B Frontier Model onto an 8GB GPU (And Canceled My Subscriptions)",
-    "I Replaced a Game Physics Engine with a Tiny Neural Network"
+    "I Replaced a Game Physics Engine with a Tiny Neural Network",
+    "I Forced 4 Frontier AIs to Build a 3D Game Asset from Pure Math (No Cheating)",
+    "I Built a Tiny AlphaFold from Scratch to Predict Molecule Binding",
+    "I Gave a Text-Only LLM 'Eyes' Using Pure ASCII (Does It Actually Work?)"
   ]
 }
