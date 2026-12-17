@@ -11,7 +11,13 @@
     "BsfkD3cw1fU",
     "kQf7sUyjQ_o",
     "pcAHBLaR3jY",
-    "jB7dhzsucMs"
+    "jB7dhzsucMs",
+    "OvlxQGTuwow",
+    "JQ9DVTD6fGw",
+    "gDui2Yjezmo",
+    "WsdgTvE8N4A",
+    "j2OwxOGwadU",
+    "PjoqI7yKpec"
   ],
   "recent_ideas": [
     "I Built a Local AI Memory Vault on a $35 Raspberry Pi (So Big Tech Can't Read It)",
@@ -22,6 +28,9 @@
     "I Replaced a Game Physics Engine with a Tiny Neural Network",
     "I Forced 4 Frontier AIs to Build a 3D Game Asset from Pure Math (No Cheating)",
     "I Built a Tiny AlphaFold from Scratch to Predict Molecule Binding",
-    "I Gave a Text-Only LLM 'Eyes' Using Pure ASCII (Does It Actually Work?)"
+    "I Gave a Text-Only LLM 'Eyes' Using Pure ASCII (Does It Actually Work?)",
+    "I Trapped an Autonomous AI Agent in a Sandbox (It Found 4 Ways Out)",
+    "Why Fast Beats Smart: Building a Zero-Latency AI Agent Loop from Scratch",
+    "I Built a Self-Organizing Neural Network from 4 Lines of Pure Math"
   ]
 }
